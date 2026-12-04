@@ -1,5 +1,7 @@
 # mac-storage-cleanup (macOS 전용)
 
+한국어 | [English](#english)
+
 Mac의 저장 공간이 부족하거나 "시스템 데이터"가 비정상적으로 클 때, 디스크를 실제로 차지하는 것을 찾아 안전한 것만 골라 지우도록 Claude를 안내하는 스킬입니다.
 
 **macOS에서만 동작합니다.** Windows와 Linux에서는 쓸 수 없습니다. 스크립트와 참고표가 macOS의 명령(`diskutil`, `launchctl`, `xcrun simctl` 등)과 폴더 구조(`~/Library`, `/private/var/folders`)를 전제로 합니다.
@@ -53,3 +55,62 @@ unzip mac-storage-cleanup.skill -d ~/.claude/skills/
 ## 라이선스
 
 MIT. 자유롭게 쓰고 고치고 다시 나눌 수 있으며, 사용으로 생긴 문제에 대해 작성자는 책임지지 않습니다.
+
+---
+
+## English
+
+**mac-storage-cleanup** is a Claude skill for Macs that are low on disk space or show an unusually large "System Data" figure. It guides Claude to find what really takes up the disk and to remove only what is safe.
+
+**macOS only.** It does not work on Windows or Linux. The scripts and the reference table assume macOS commands (`diskutil`, `launchctl`, `xcrun simctl`, …) and the macOS folder layout (`~/Library`, `/private/var/folders`). On any other system the scripts print "macOS only" and exit without doing anything.
+
+### Tested environment
+
+- macOS 27.0 and Xcode 27.2, on a single Mac.
+- On other versions the survey script prints `!! WARNING` lines when a command does not answer as expected, but other versions have not been tried.
+- The skill's instructions (`SKILL.md`) and reference table are written in Korean, and it has only been tested with requests in Korean. If Claude does not pick it up from an English request, name the skill in your request ("use the mac-storage-cleanup skill").
+
+### Install
+
+Option 1 — from GitHub:
+
+```bash
+git clone https://github.com/Neil-Jung/mac-storage-cleanup ~/.claude/skills/mac-storage-cleanup
+```
+
+Option 2 — if you received a `mac-storage-cleanup.skill` file (it is a zip archive):
+
+```bash
+unzip mac-storage-cleanup.skill -d ~/.claude/skills/
+```
+
+Then start a new Claude Code session and ask something like "my Mac is out of storage" or "System Data is huge, what is it?".
+
+### What it does
+
+1. **Survey (read-only)**: real volume usage, big folders, simulators, launch agents, long-running processes. A full survey takes 1–2 minutes.
+2. **Filter out phantom sizes**: APFS clones and mount points show large sizes but use little or no real disk space.
+3. **Classify**: regenerable caches, leftovers of removed apps, things in use right now, and user data.
+4. **Delete only after approval**: Claude shows a list and deletes only what you approve. Every path must pass a check script right before deletion, and anything that is not a regenerable cache goes to the Trash instead.
+5. **Stop the regrowth**: finds causes such as launch agents of removed apps and orphaned processes.
+
+### What is inside
+
+| File | Role |
+|---|---|
+| `SKILL.md` | The steps and judgment rules Claude follows (Korean) |
+| `references/locations.md` | Per-path guidance table (Korean) |
+| `scripts/survey.sh` | Read-only survey |
+| `scripts/check_targets.sh` | Pre-delete check (read-only) |
+| `scripts/to_trash.sh` | Moves paths to the Trash, only if they pass the check |
+
+### Good to know
+
+- The survey and check scripts delete nothing. Deletion happens only after you approve it.
+- Passing the check means "no reason found to stop", not "proven safe". Look at the list yourself to confirm what is your data.
+- Items moved to the Trash free no space until you empty the Trash.
+- The check script refuses Voice Memos, iCloud documents, browser profiles, the Documents folder and similar user data.
+
+### License
+
+MIT. Use, modify and redistribute freely; the author accepts no liability for any problem arising from its use.
