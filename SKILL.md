@@ -1,12 +1,14 @@
 ---
 name: mac-storage-cleanup
-description: macOS 전용. macOS 저장 공간이 부족하거나 "시스템 데이터"가 비정상적으로 클 때, 디스크를 실제로 차지하는 것을 찾아내고 안전한 것만 골라 지운다 — 읽기 전용 조사 → 허수(APFS 클론·마운트) 걸러내기 → 사용 중/사용자 데이터/재생성 가능 분류 → 승인 후 삭제 → 다시 쌓이는 원인(죽은 자동 실행 항목, 고아 프로세스) 차단. 사용자가 맥 용량 부족, 시스템 데이터(System Data)가 너무 큼, 저장 공간 정리, 디스크 꽉 참, 캐시 정리, "용량 어디 갔어", Xcode·시뮬레이터·npm·Chrome 찌꺼기 정리, 삭제한 앱의 잔여 파일을 말할 때 쓴다. 용량 숫자만 물어도("시스템데이터 200기가 뭐야") 이 스킬로 조사부터 한다. Windows·Linux에서는 쓰지 않는다.
+description: macOS 전용. macOS 저장 공간이 부족하거나 "시스템 데이터"가 비정상적으로 클 때, 디스크를 실제로 차지하는 것을 찾아내고 안전한 것만 골라 지운다 — 읽기 전용 조사 → 허수(APFS 클론·마운트) 걸러내기 → 사용 중/사용자 데이터/재생성 가능 분류 → 승인 후 삭제 → 다시 쌓이는 원인(죽은 자동 실행 항목, 고아 프로세스) 차단. 사용자가 맥 용량 부족, 시스템 데이터(System Data)가 너무 큼, 저장 공간 정리, 디스크 꽉 참, 캐시 정리, "용량 어디 갔어", Xcode·시뮬레이터·npm·Chrome 찌꺼기 정리, 삭제한 앱의 잔여 파일을 말할 때 쓴다. 용량 숫자만 물어도("시스템데이터 200기가 뭐야") 이 스킬로 조사부터 한다. English requests too — Mac storage full or low on disk space, System Data too large, free up disk space, clear caches, "where did my storage go", Xcode / simulator / npm / Chrome leftovers, files left behind by deleted apps. Windows·Linux에서는 쓰지 않는다.
 compatibility: macOS 전용 (macOS 27.0 / Xcode 27.2에서 확인). bash와 macOS 기본 명령줄 도구를 쓴다. Windows·Linux에서는 동작하지 않는다.
 ---
 
 # Mac 저장 공간 정리 (macOS 전용)
 
 이 스킬은 macOS에서만 동작한다. 스크립트와 참고표가 전부 macOS의 명령과 폴더 구조를 전제로 하므로, 다른 운영체제(`uname -s`가 `Darwin`이 아님)에서는 스크립트를 돌리지 말고 사용자에게 맥 전용이라고 알린다.
+
+이 문서는 한국어로 쓰여 있지만, 답은 사용자가 쓴 언어로 한다. 영어로 물으면 표와 설명, 질문을 모두 영어로 쓴다.
 
 "시스템 데이터"는 특정 폴더가 아니라 macOS가 문서·앱·사진으로 분류하지 못한 것을 전부 모아 둔 **나머지 칸**이다. 그래서 한 방에 지울 대상은 거의 없고, 여러 군데 흩어진 찌꺼기를 찾아 하나씩 판단해야 한다. 이 스킬은 그 판단을 실수 없이 하기 위한 순서다.
 

@@ -68,7 +68,7 @@ MIT. 자유롭게 쓰고 고치고 다시 나눌 수 있으며, 사용으로 생
 
 - macOS 27.0 and Xcode 27.2, on a single Mac.
 - On other versions the survey script prints `!! WARNING` lines when a command does not answer as expected, but other versions have not been tried.
-- The skill's instructions (`SKILL.md`) and reference table are written in Korean, and it has only been tested with requests in Korean. If Claude does not pick it up from an English request, name the skill in your request ("use the mac-storage-cleanup skill").
+- The skill's instructions (`SKILL.md`) and reference table are written in Korean. The skill description includes English trigger phrases and tells Claude to answer in your language, but it has only been tested with requests in Korean. If Claude does not pick it up from an English request, name the skill in your request ("use the mac-storage-cleanup skill").
 
 ### Install
 
